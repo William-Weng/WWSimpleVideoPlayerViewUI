@@ -56,6 +56,7 @@ File → Add Packages → https://github.com/William-Weng/WWSimpleVideoPlayerVie
 
 ```swift
 import SwiftUI
+import AVFAudio
 import WWSimpleVideoPlayerViewUI
 
 struct ContentView: View {
@@ -63,12 +64,57 @@ struct ContentView: View {
     private let configure: WWSimpleVideoPlayerConfigure = .init(thumb: Image("thumb"), mainColor: .mint, thumbnailStep: 5.0, thumbnailSize: .init(width: 240, height: 136))
     
     @State var isAutoplay = true
-    @State var source: ShortVideo = .init(url: .init(string: "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4")!)
+    @State var source: ShortVideo = .init(url: .documentsDirectory.appendingPathComponent("demo.mp4"))
 
     var body: some View {
         
         WWSimpleVideoPlayerViewUI<ShortVideo>(source: $source, isAutoplay: $isAutoplay, configure: configure)
+            .task {
+                setupAudioSession()
+            }
             .frame(maxWidth: .infinity)
+    }
+}
+
+private extension ContentView {
+    
+    func setupAudioSession() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("音訊會話設定失敗: \(error.localizedDescription)")
+        }
+    }
+}
+```
+
+## 📱 畫中畫 (PiP) 支援度與事前準備
+
+> 要讓 App 成功啟用畫中畫功能，要完成的專案設定與音訊配置。
+
+1. Xcode 專案後台權限設定 (Capabilities)
+
+必須手動為 App 開啟後台播放權限，否則系統會強制阻擋畫中畫的運作：
+
+- 設定路徑：Project Target ➡️ Signing & Capabilities ➡️ 點擊左上角 + Capability ➡️ 搜尋並新增 Background Modes。
+- 勾選項目：在 Background Modes 列表中，務必勾選 Audio, AirPlay, and Picture in Picture。
+
+2. 音訊會話配置 (Audio Session Setup)
+
+- 在影片播放前或 App 啟動時，必須將系統音訊類別（Audio Session）明確指定為 .playback。
+- 若未配置，系統的畫中畫按鈕將會自動隱藏或呈現灰色無法點擊的狀態。
+- 建議在 App 啟動時（App 的 init），或是播放器 Manager 初始化、準備載入影片 URL 的當下立即呼叫此方法，以確保使用者滑回主畫面時，系統能無縫接軌啟動畫中畫。
+
+```swift
+/// 將音訊類別設為 .playback（允許 App 在背景或靜音模式下繼續播放聲音）
+func setupAudioSession() {
+    do {
+        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+        try AVAudioSession.sharedInstance().setActive(true)
+        print("🎵 Audio Session 成功設定為 .playback 模式")
+    } catch {
+        print("❌ 音訊會話設定失敗: \(error.localizedDescription)")
     }
 }
 ```

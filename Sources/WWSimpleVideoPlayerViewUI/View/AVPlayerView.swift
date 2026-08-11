@@ -18,8 +18,10 @@ struct AVPlayerView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         
         let viewController = AVPlayerViewController()
+
         viewController.player = player
         viewController.showsPlaybackControls = showsControls
+        viewController.canStartPictureInPictureAutomaticallyFromInline = true
         
         return viewController
     }

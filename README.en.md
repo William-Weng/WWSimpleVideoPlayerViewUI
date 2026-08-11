@@ -56,6 +56,7 @@ File → Add Packages → https://github.com/William-Weng/WWSimpleVideoPlayerVie
 
 ```swift
 import SwiftUI
+import AVFAudio
 import WWSimpleVideoPlayerViewUI
 
 struct ContentView: View {
@@ -63,13 +64,56 @@ struct ContentView: View {
     private let configure: WWSimpleVideoPlayerConfigure = .init(thumb: Image("thumb"), mainColor: .mint, thumbnailStep: 5.0, thumbnailSize: .init(width: 240, height: 136))
     
     @State var isAutoplay = true
-    @State var source: ShortVideo = .init(url: .init(string: "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4")!)
+    @State var source: ShortVideo = .init(url: .documentsDirectory.appendingPathComponent("demo.mp4"))
 
     var body: some View {
         
         WWSimpleVideoPlayerViewUI<ShortVideo>(source: $source, isAutoplay: $isAutoplay, configure: configure)
+            .task {
+                setupAudioSession()
+            }
             .frame(maxWidth: .infinity)
+    }
+}
+
+private extension ContentView {
+    
+    func setupAudioSession() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("❌ Failed to set up Audio Session: \(error.localizedDescription)")
+        }
     }
 }
 ```
 
+## 📱 Picture-in-Picture (PiP) Requirements & Setup
+
+> To successfully enable Picture-in-Picture (PiP) in your app, you must complete the following project configurations and audio session setups.
+
+1. Xcode Project Capabilities (Background Modes)
+
+You must manually enable background playback permissions for your app. Otherwise, iOS will block the PiP interface from launching.
+
+- Configuration Path: Project Target ➡️ Signing & Capabilities ➡️ Click + Capability in the top-left corner ➡️ Search for and add Background Modes.
+- Required Option: In the Background Modes list, ensure you check Audio, AirPlay, and Picture in Picture.
+
+2. Audio Session Setup
+
+- Mandatory Requirement: You must explicitly set the system audio session category to .playback before video playback begins or during app launch.
+- Failure Impact: If this is not configured, the native PiP button will automatically hide or appear grayed out and unclickable.
+- Best Practice: Call this setup method during app initialization (App.init()) or right when your player manager initializes and prepares to load the video URL. This ensures a seamless transition to PiP when the user swipes to the home screen.
+
+```swift
+/// Configures the audio session category to .playback, allowing the app to continue playing audio in the background or in silent mode.
+func setupAudioSession() {
+    do {
+        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+        try AVAudioSession.sharedInstance().setActive(true)
+    } catch {
+        print("❌ Failed to set up Audio Session: \(error.localizedDescription)")
+    }
+}
+```
