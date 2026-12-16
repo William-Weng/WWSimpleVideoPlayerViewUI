@@ -44,7 +44,7 @@ File → Add Packages → https://github.com/William-Weng/WWSimpleVideoPlayerVie
 
 ## 🧩 可用參數
 
-| 方法 | 說明 |
+| 參數 | 說明 |
 |---|---|
 | `source` | 影片來源 URL 的 `Binding`。 |
 | `isAutoplay` | 是否自動播放的 `Binding`。 |
