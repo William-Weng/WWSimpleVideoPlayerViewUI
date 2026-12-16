@@ -22,6 +22,7 @@ struct AVPlayerView: UIViewControllerRepresentable {
         viewController.player = player
         viewController.showsPlaybackControls = showsControls
         viewController.canStartPictureInPictureAutomaticallyFromInline = true
+        viewController.view.backgroundColor = .clear
         
         return viewController
     }

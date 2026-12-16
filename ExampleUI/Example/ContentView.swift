@@ -11,7 +11,7 @@ import WWSimpleVideoPlayerViewUI
 
 struct ContentView: View {
     
-    private let configure: WWSimpleVideoPlayerConfigure = .init(thumb: Image("thumb"), mainColor: .mint, thumbnailStep: 5.0, thumbnailSize: .init(width: 240, height: 136))
+    private let configure: WWSimpleVideoPlayerConfigure = .init(thumb: Image("thumb"), mainColor: .mint, thumbnailStep: 5.0, thumbnailSize: .init(width: 240, height: 136), textColor: .white, progressBarColor: .black.opacity(0.5))
     
     @State var isAutoplay = true
     @State var source: ShortVideo = .init(url: .documentsDirectory.appendingPathComponent("demo.mp4"))

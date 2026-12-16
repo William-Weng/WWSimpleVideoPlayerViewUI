@@ -59,7 +59,7 @@ struct VideoProgressBar: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.black.opacity(0.4))
+        .background(configure.progressBarColor)
         .clipShape(RoundedRectangle(cornerRadius: thumbSize))
         .task(id: duration) {
             await thumbnailProvider.prepare(asset: asset, size: configure.thumbnailSize)
@@ -74,7 +74,6 @@ struct VideoProgressBar: View {
     ///   - bufferedTime: 已緩衝到的時間（秒）
     ///   - configure: 進度條相關設定
     init(url: URL, currentTime: TimeInterval, duration: TimeInterval, bufferedTime: TimeInterval, configure: WWSimpleVideoPlayerConfigure) {
-        
         self.asset = .init(url: url)
         self.currentTime = currentTime
         self.duration = duration
@@ -111,7 +110,7 @@ private extension VideoProgressBar {
         
         Text(time.formatTime())
             .font(.caption2)
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(configure.textColor)
     }
     
     /// 畫出進度條
@@ -123,12 +122,9 @@ private extension VideoProgressBar {
         let playedWidth = width * progress
         let bufferWidth = width * bufferProgress
         let thumbX = max(0, min(playedWidth - thumbSize * 0.5, width - thumbSize))
-        let previewWidth: CGFloat = 120
-        let previewHeight: CGFloat = 68
-        let previewX = max(0, min(playedWidth - previewWidth * 0.5, width - previewWidth))
         
         ZStack(alignment: .leading) {
-                        
+            
             Capsule()
                 .fill(Color.white.opacity(0.25))
                 .frame(height: 4)

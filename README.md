@@ -11,7 +11,7 @@
 
 根據 Apple 的 `AVPlayerViewController` 與 `AVPlayer` 所開發的輕量影片播放器。
 
-https://github.com/user-attachments/assets/0e1b89ff-890c-4d2c-8b3f-5805f927d9a6
+https://github.com/user-attachments/assets/3b740c31-10af-49d7-95eb-faa80c8a94ca
 
 ## 🎬 簡介
 
@@ -61,7 +61,7 @@ import WWSimpleVideoPlayerViewUI
 
 struct ContentView: View {
     
-    private let configure: WWSimpleVideoPlayerConfigure = .init(thumb: Image("thumb"), mainColor: .mint, thumbnailStep: 5.0, thumbnailSize: .init(width: 240, height: 136))
+    private let configure: WWSimpleVideoPlayerConfigure = .init(thumb: Image("thumb"), mainColor: .mint, thumbnailStep: 5.0, thumbnailSize: .init(width: 240, height: 136), textColor: .white, progressBarColor: .black.opacity(0.5))
     
     @State var isAutoplay = true
     @State var source: ShortVideo = .init(url: .documentsDirectory.appendingPathComponent("demo.mp4"))
