@@ -38,6 +38,7 @@ public struct WWSimpleVideoPlayerViewUI<T: WWSimpleVideoPlayerDataSource>: View 
     @State private var horizontalDragTargetTime: TimeInterval = 0   // 水平拖曳過程中計算出的目標播放時間 (秒)，手勢結束時才 seek 到這裡
     @State private var isHorizontalDragging = false                 // 是否正在水平拖曳 (快轉/倒轉) 中，用來暫停進度更新並顯示提示 UI
     @State private var videoGravity: AVLayerVideoGravity            // 影片縮放方式 (.resizeAspect / .resizeAspectFill 等)，可由使用者切換，並傳給 AVPlayerView
+    
     public var body: some View {
         
         GeometryReader { geometry in
@@ -55,6 +56,7 @@ public struct WWSimpleVideoPlayerViewUI<T: WWSimpleVideoPlayerDataSource>: View 
                         .allowsHitTesting(false)
                     hiddenVolumeView
                 }
+                .simultaneousGesture(magnifyGesture)
             }.task {
                 initPlayer(url: source.url)
                 initConfigure()
@@ -81,12 +83,11 @@ public struct WWSimpleVideoPlayerViewUI<T: WWSimpleVideoPlayerDataSource>: View 
     /// - Parameters:
     ///   - source: 影片來源的雙向綁定，可讓外部動態更新影片資料
     ///   - isAutoplay: 是否自動播放的雙向綁定
-    ///   - videoGravity: 影片縮放方式 (.resizeAspect / .resizeAspectFill / .resize)
     ///   - configure: 進度條相關設定
-    public init(source: Binding<T>, isAutoplay: Binding<Bool>, videoGravity: AVLayerVideoGravity = .resizeAspect, configure: WWSimpleVideoPlayerConfigure = .default) {
+    public init(source: Binding<T>, isAutoplay: Binding<Bool>, configure: WWSimpleVideoPlayerConfigure = .default) {
         _source = source
         _isAutoplay = isAutoplay
-        self.videoGravity = videoGravity
+        self.videoGravity = .resizeAspect
         self.configure = configure
     }
 }
@@ -312,7 +313,7 @@ private extension WWSimpleVideoPlayerViewUI {
     
     /// 暫停播放圖示
     @ViewBuilder
-    private var playPauseHUDView: some View {
+    var playPauseHUDView: some View {
         
         Image(systemName: "play.fill")
             .font(.system(size: 64, weight: .semibold))
@@ -570,5 +571,31 @@ private extension WWSimpleVideoPlayerViewUI {
         
         guard max(horizontalDistance, verticalDistance) > minDistance else { return }
         currentDirection = (verticalDistance > horizontalDistance) ? .vertical : .horizontal
+    }
+}
+
+// MARK: - 雙指縮放手勢
+private extension WWSimpleVideoPlayerViewUI {
+    
+    /// 雙指縮放手勢：放大 => 填滿 (裁切)；縮小 => 完整顯示 (黑邊)
+    var magnifyGesture: some Gesture {
+        
+        MagnifyGesture()
+            .onEnded { value in
+                
+                let scale = value.magnification
+                let newGravity: AVLayerVideoGravity
+                
+                if scale > 1.1 {
+                    newGravity = .resizeAspectFill
+                } else if scale < 0.9 {
+                    newGravity = .resizeAspect
+                } else {
+                    return
+                }
+                
+                guard newGravity != videoGravity else { return }
+                videoGravity = newGravity
+            }
     }
 }
