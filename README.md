@@ -48,6 +48,7 @@ File → Add Packages → https://github.com/William-Weng/WWSimpleVideoPlayerVie
 |---|---|
 | `source` | 影片來源 URL 的 `Binding`。 |
 | `isAutoplay` | 是否自動播放的 `Binding`。 |
+| `videoGravity` | 影片縮放方式 (.resizeAspect / .resizeAspectFill / .resize)。 |
 | `configure` | 進度條的`樣式`、`顏色`，以及`縮圖擷取步進`與`縮圖尺寸`等相關配置設定。 |
 
 ## 🚀 範例

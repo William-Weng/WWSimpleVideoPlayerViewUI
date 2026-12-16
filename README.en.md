@@ -48,6 +48,7 @@ File → Add Packages → https://github.com/William-Weng/WWSimpleVideoPlayerVie
 |---|---|
 | `source` | A `Binding` to the video source URL. |
 | `isAutoplay` | A `Binding` indicating whether to enable automatic playback. |
+| `videoGravity` | How the video is scaled in the view (`.resizeAspect` / `.resizeAspectFill` / `.resize`). |
 | `configure` | Configuration settings for the progress bar’s `style`, `color`, `thumbnail` `capture interval`, and `thumbnail size`. |
 
 ## 🚀 Examples
