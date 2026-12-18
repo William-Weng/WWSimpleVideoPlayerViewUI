@@ -587,9 +587,21 @@ private extension WWSimpleVideoPlayerViewUI {
                 let newGravity: AVLayerVideoGravity
                 
                 if scale > 1.1 {
-                    newGravity = .resizeAspectFill
+                    
+                    // 放大：fit -> fill -> resize
+                    switch videoGravity {
+                    case .resizeAspect: newGravity = .resizeAspectFill
+                    case .resizeAspectFill: newGravity = .resize
+                    default: return
+                    }
                 } else if scale < 0.9 {
-                    newGravity = .resizeAspect
+                    
+                    // 縮小：resize -> fill -> fit
+                    switch videoGravity {
+                    case .resize: newGravity = .resizeAspectFill
+                    case .resizeAspectFill: newGravity = .resizeAspect
+                    default: return
+                    }
                 } else {
                     return
                 }
