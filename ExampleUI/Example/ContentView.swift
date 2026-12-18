@@ -23,6 +23,7 @@ struct ContentView: View {
                 setupAudioSession()
             }
             .frame(maxWidth: .infinity)
+            .background(Color.black)
     }
 }
 
